@@ -2024,6 +2024,7 @@ function openLetter() {
   do { i = Math.floor(Math.random() * LETTERS.length); } while (i === L.last && LETTERS.length > 1);
   L.last = i;
   const wasOpen = L.open;
+  if (!wasOpen) L.openedAt = performance.now();
   L.open = true;
   L.root.setAttribute('aria-hidden', 'false');
   L.root.classList.remove('read', 'rise', 'open');
@@ -2052,6 +2053,8 @@ function openLetter() {
 function closeLetter() {
   const L = letterUI;
   if (!L.open) return;
+  // ignore the synthetic click a touch tap fires right after the pointerup that opened the letter
+  if (performance.now() - (L.openedAt || 0) < 700) return;
   L.timers.forEach(clearTimeout); L.timers = [];
   L.open = false;
   L.root.classList.remove('show', 'read', 'rise', 'open');
