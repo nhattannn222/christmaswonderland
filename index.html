@@ -674,22 +674,22 @@ const QUALITY = (() => {
   return {
     mobile,
     // Integrated GPUs render at native CSS resolution; HiDPI is too costly with bloom
-    maxPixelRatio: mobile ? (lowEnd ? 1 : 1.3) : (integrated ? 1 : 1.5),
-    branches: mobile ? (lowEnd ? 300 : 380) : (integrated ? 560 : 640),
+    maxPixelRatio: mobile ? 1.5 : (integrated ? 1 : 1.5),
+    branches: mobile ? (lowEnd ? 240 : 300) : (integrated ? 560 : 640),
     needleDensity: mobile ? .7 : (integrated ? .85 : 1),
     ornaments: mobile ? 150 : 230,
     drops: mobile ? 34 : 60,
     lights: mobile ? 420 : (integrated ? 560 : 680),
     innerLights: mobile ? 80 : (integrated ? 120 : 160),
-    snow: mobile ? 3000 : (integrated ? 5500 : 9000),
-    magic: mobile ? 420 : (integrated ? 750 : 1100),
-    stars: mobile ? 1800 : (integrated ? 3000 : 4200),
-    glitter: mobile ? 1000 : (integrated ? 2000 : 3200),
+    snow: mobile ? 1800 : (integrated ? 5500 : 9000),
+    magic: mobile ? 300 : (integrated ? 750 : 1100),
+    stars: mobile ? 1000 : (integrated ? 3000 : 4200),
+    glitter: mobile ? 600 : (integrated ? 2000 : 3200),
     integrated,
     shadowMap: integrated ? 1024 : 2048,
     bgTrees: mobile ? 90 : 170,
     houses: mobile ? 7 : 10,
-    sparks: mobile ? 2500 : 5000,
+    sparks: mobile ? 1500 : 5000,
     msaa: integrated ? 0 : 4,
     warmLights: mobile ? 2 : 3,
   };
@@ -916,7 +916,7 @@ function createRenderer() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !QUALITY.mobile; // shadow pass is too costly on phones
   renderer.shadowMap.type = QUALITY.integrated ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   // Shadow casters move slowly (gift lids only): refresh the map every few frames, not every frame
   renderer.shadowMap.autoUpdate = false;
@@ -1003,7 +1003,7 @@ function createPost() {
   });
   // Bloom is the most expensive pass: run its blur chain at reduced resolution
   // (bilinear upsampling keeps the glow soft, the scene itself stays full-res)
-  state.bloomScale = QUALITY.integrated ? .6 : .75;
+  state.bloomScale = QUALITY.mobile ? .4 : (QUALITY.integrated ? .6 : .75);
   const bloomSetSize = bloomPass.setSize.bind(bloomPass);
   bloomPass.setSize = (bw, bh) => bloomSetSize(Math.max(2, Math.round(bw * state.bloomScale)), Math.max(2, Math.round(bh * state.bloomScale)));
   // Sanitize what feeds the bloom: a single NaN/Inf pixel (half-float overflow from stacked additive sprites)
@@ -3048,7 +3048,7 @@ function loop() {
     perf.frames++; perf.time += raw;
     if (perf.time > 2) {
       const fps = perf.frames / perf.time;
-      const floor = QUALITY.mobile ? .65 : .7;
+      const floor = QUALITY.mobile ? 1 : .7;
       if (fps < 50 && (composer.renderTarget1.samples > 0 || state.pixelRatio > floor || perf.step < 2)) {
         perf.lowWindows++;
         if (perf.lowWindows >= 2) {
