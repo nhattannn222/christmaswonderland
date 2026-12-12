@@ -1013,6 +1013,7 @@ function createPost() {
     'gl_FragColor = mix( outputColor, texel, alpha );',
     'vec4 o = mix( outputColor, texel, alpha ); if ( any( isnan( o ) ) || any( isinf( o ) ) ) o = vec4( 0.0 ); gl_FragColor = clamp( o, 0.0, 3.0 );');
   hp.needsUpdate = true;
+  bloomPass.enabled = !QUALITY.mobile; // bloom is skipped entirely on phones
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
   finishPass = new ShaderPass({
